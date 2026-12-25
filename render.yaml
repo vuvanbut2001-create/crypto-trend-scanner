@@ -1,0 +1,23 @@
+services:
+  - type: worker
+    name: crypto-trend-scanner
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: python main.py
+    autoDeploy: true
+    envVars:
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_CHAT_ID
+        sync: false
+      - key: MIN_24H_QUOTE_VOLUME
+        value: "5000000"
+      - key: MIN_EMA_GAP_PCT
+        value: "0.3"
+      - key: SCAN_INTERVAL_SECONDS
+        value: "900"
+      - key: MAX_SYMBOLS_PER_SCAN
+        value: "0"
+      - key: DB_PATH
+        value: "/tmp/scanner_state.sqlite3"
