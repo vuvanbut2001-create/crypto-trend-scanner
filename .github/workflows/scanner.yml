@@ -1,0 +1,50 @@
+
+name: Crypto Trend Scanner
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: crypto-trend-scanner
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Restore scanner database
+        uses: actions/cache@v4
+        with:
+          path: scanner_state.sqlite3
+          key: scanner-db-${{ github.run_id }}
+          restore-keys: |
+            scanner-db-
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run scanner
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          MIN_24H_QUOTE_VOLUME: "5000000"
+          MIN_EMA_GAP_PCT: "0.3"
+          MAX_SYMBOLS_PER_SCAN: "0"
+          DB_PATH: scanner_state.sqlite3
+          LOG_LEVEL: INFO
+        run: python main.py
